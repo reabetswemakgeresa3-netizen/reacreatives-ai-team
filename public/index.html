@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReaCreatives AI Team</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#090d13;color:#e2e8f0;font-family:'Inter','Segoe UI',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  @keyframes bounce{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes soundwave{0%,100%{height:4px}50%{height:16px}}
+  @keyframes speakpulse{0%,100%{opacity:0.5}50%{opacity:1}}
+  @keyframes thinkpulse{0%,100%{opacity:0.3}50%{opacity:0.7}}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#090d13}::-webkit-scrollbar-thumb{background:#1e2530;border-radius:4px}
+  textarea::placeholder,input::placeholder{color:#4b5563}
+  #header{background:#0d1117;border-bottom:1px solid #1e2530;padding:11px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .hlogo{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,#76B900,#00D4FF);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:15px;flex-shrink:0}
+  .hactions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .hbtn{border-radius:6px;padding:4px 9px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid;transition:all 0.2s}
+  #main{display:flex;flex:1;overflow:hidden}
+  #sidebar{width:190px;background:#0d1117;border-right:1px solid #1e2530;padding:11px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex-shrink:0;transition:width 0.2s,padding 0.2s}
+  #sidebar.closed{width:0;padding:0;overflow:hidden;border:none}
+  .agent-card{border-radius:9px;padding:9px 10px;display:flex;align-items:center;gap:8px;transition:all 0.3s;border:1px solid #1e2530;background:#0d1117}
+  .agent-bars{margin-left:auto;display:flex;gap:2px;flex-shrink:0}
+  .agent-bar{width:3px;border-radius:2px}
+  #chat{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  #messages{flex:1;overflow-y:auto;padding:16px}
+  .msg-user{display:flex;justify-content:flex-end;margin-bottom:12px;animation:fadeIn 0.3s ease}
+  .bubble-user{background:linear-gradient(135deg,#76B90022,#00D4FF22);border:1px solid #76B90044;border-radius:12px 12px 2px 12px;padding:9px 13px;max-width:68%;font-size:13px;color:#e2e8f0;line-height:1.5}
+  .msg-ai{margin-bottom:12px;animation:fadeIn 0.3s ease}
+  .bubble-ai{background:#0d1117;border:1px solid #1e2530;border-radius:2px 12px 12px 12px;padding:11px 13px}
+  .bubble-stream{border-color:#76B90066!important}
+  .msg-tag{font-size:9px;color:#76B900;font-weight:700;margin-bottom:5px;letter-spacing:1px}
+  .thinking-box{background:#76B90008;border:1px solid #76B90022;border-radius:8px;padding:8px 11px;font-size:11px;color:#6b7280;font-family:monospace;max-height:90px;overflow-y:auto;margin-bottom:7px;animation:thinkpulse 2s infinite;white-space:pre-wrap;line-height:1.5}
+  .think-toggle{background:#76B90011;border:1px solid #76B90033;border-radius:6px;padding:3px 9px;color:#76B900;font-size:10px;cursor:pointer;font-weight:700;margin-bottom:5px;display:block}
+  .think-full{background:#76B90008;border:1px solid #76B90022;border-radius:8px;padding:9px 11px;font-size:11px;color:#6b7280;font-family:monospace;max-height:180px;overflow-y:auto;margin-bottom:7px;white-space:pre-wrap;line-height:1.5}
+  .msg-err{background:#FF6B3511;border:1px solid #FF6B3544;border-radius:8px;padding:9px 13px;font-size:13px;color:#FF6B35;margin-bottom:12px}
+  .cursor{display:inline-block;width:7px;height:13px;background:#76B900;border-radius:2px;margin-left:2px;animation:bounce 1s infinite;vertical-align:middle}
+  #input-bar{border-top:1px solid #1e2530;padding:11px 13px;background:#0d1117;display:flex;gap:8px;align-items:flex-end}
+  .mic-btn{width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;font-size:16px;flex-shrink:0;transition:all 0.2s;display:flex;align-items:center;justify-content:center}
+  .mic-off{background:linear-gradient(135deg,#76B900,#00D4FF)}
+  .mic-on{background:linear-gradient(135deg,#FF6B35,#EC4899);box-shadow:0 0 0 5px rgba(255,107,53,0.2)}
+  #txt{flex:1;background:#090d13;border:1px solid #1e2530;border-radius:9px;padding:8px 11px;color:#e2e8f0;font-size:13px;resize:none;outline:none;font-family:inherit;line-height:1.5;transition:all 0.2s}
+  #txt:focus{border-color:#76B900}
+  #txt.listening{background:#FF6B3511;border-color:#FF6B35}
+  .send-btn{border:none;border-radius:9px;padding:0 15px;font-size:13px;font-weight:700;cursor:pointer;height:40px;transition:all 0.2s;white-space:nowrap}
+  .send-active{background:linear-gradient(135deg,#76B900,#00D4FF);color:#fff}
+  .send-inactive{background:#1e2530;color:#4b5563;cursor:not-allowed}
+  .empty-state{text-align:center;margin-top:24px;padding:0 12px}
+  .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;margin:18px auto 0}
+  .quick-btn{background:#0d1117;border:1px solid #1e2530;border-radius:8px;padding:9px 10px;color:#8b949e;font-size:11px;cursor:pointer;text-align:left;line-height:1.5;transition:all 0.2s}
+  .quick-btn:hover{border-color:#76B900;color:#e2e8f0}
+  .model-panel{margin-top:auto;padding:9px;background:#090d13;border-radius:8px;border:1px solid #1e2530}
+  .status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  h2.md{font-size:13px;font-weight:700;color:#76B900;margin:14px 0 5px;border-bottom:1px solid #1e2530;padding-bottom:4px}
+  h3.md{font-size:12px;font-weight:700;color:#e2e8f0;margin:9px 0 3px}
+  p.md{color:#c9d1d9;margin:2px 0;font-size:13px;line-height:1.6}
+  .li{display:flex;gap:7px;margin:2px 0;padding-left:3px}
+  .li-num{color:#76B900;font-weight:700;min-width:18px;font-size:13px;flex-shrink:0}
+  .li-dot{color:#76B900;min-width:12px;font-size:13px;flex-shrink:0}
+  .li-text{color:#c9d1d9;font-size:13px;line-height:1.5}
+  .dots{display:flex;gap:4px;padding:4px 0}
+  .dot{width:7px;height:7px;border-radius:50%;background:#76B900}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <button onclick="toggleSidebar()" style="background:none;border:none;color:#6b7280;cursor:pointer;font-size:15px;padding:3px">☰</button>
+  <div class="hlogo">R</div>
+  <div>
+    <div style="font-size:14px;font-weight:800;color:#fff">ReaCreatives AI Team</div>
+    <div style="font-size:10px;color:#76B900" id="headerSub">⚡ Nemotron Ultra 550B</div>
+  </div>
+  <div class="hactions">
+    <button id="stopSpeakBtn" onclick="stopSpeaking()" style="display:none;background:none;border:1px solid #FF6B35;color:#FF6B35" class="hbtn">■ Stop</button>
+    <button id="cancelBtn" onclick="cancelReq()" style="display:none;background:none;border:1px solid #4b5563;color:#6b7280" class="hbtn">✕ Cancel</button>
+    <button id="voiceToggle" onclick="toggleVoice()" class="hbtn" style="background:#76B90018;border-color:#76B90044;color:#76B900">🔊 ON</button>
+    <div id="agentDots" style="display:flex;gap:4px"></div>
+  </div>
+</div>
+
+<div id="main">
+  <div id="sidebar">
+    <div style="font-size:9px;font-weight:700;color:#6b7280;letter-spacing:1px;margin-bottom:4px">TEAM ROSTER</div>
+    <div id="agentCards"></div>
+    <div class="model-panel" style="margin-top:12px">
+      <div style="font-size:9px;color:#6b7280;font-weight:700;letter-spacing:1px;margin-bottom:5px">MODEL</div>
+      <div style="font-size:10px;color:#76B900;font-weight:700">Nemotron Ultra</div>
+      <div style="font-size:9px;color:#4b5563">550B • Reasoning ON</div>
+      <div id="voiceStatus" style="border-top:1px solid #1e2530;margin-top:8px;padding-top:8px;display:none">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+          <div class="status-dot" id="micDot" style="background:#1e2530"></div>
+          <span style="font-size:10px;color:#4b5563" id="micLabel">Mic off</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="status-dot" id="speakDot" style="background:#1e2530"></div>
+          <span style="font-size:10px;color:#4b5563" id="speakLabel">Silent</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chat">
+    <div id="messages">
+      <div class="empty-state" id="emptyState">
+        <div style="font-size:38px;margin-bottom:10px">🚀</div>
+        <h2 style="font-size:17px;font-weight:800;color:#fff;margin-bottom:5px">ReaCreatives AI Team</h2>
+        <p style="color:#6b7280;font-size:12px;margin-bottom:5px">Powered by NVIDIA Nemotron Ultra 550B with chain-of-thought reasoning.</p>
+        <p style="color:#76B900;font-size:11px;margin-bottom:4px" id="voiceHint"></p>
+        <div class="quick-grid" id="quickGrid"></div>
+      </div>
+    </div>
+    <div id="input-bar">
+      <button class="mic-btn mic-off" id="micBtn" style="display:none" onclick="toggleMic()">🎙️</button>
+      <textarea id="txt" rows="2" placeholder="Type a brief, or tap mic to speak..."></textarea>
+      <button class="send-btn send-inactive" id="sendBtn" onclick="sendMessage()">Send →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const AGENTS=[
+  {id:"sales",name:"Sales Agent",emoji:"💼",color:"#00D4FF",role:"Lead Qualification"},
+  {id:"pm",name:"Project Manager",emoji:"📋",color:"#FF6B35",role:"Timelines & Milestones"},
+  {id:"dev",name:"Web Dev Agent",emoji:"💻",color:"#7C3AED",role:"Dev & Architecture"},
+  {id:"design",name:"Design Agent",emoji:"🎨",color:"#EC4899",role:"Branding & Visuals"},
+  {id:"seo",name:"SEO Agent",emoji:"🔍",color:"#10B981",role:"Search Strategy"},
+  {id:"social",name:"Social Media Agent",emoji:"📱",color:"#F59E0B",role:"Content & Growth"},
+];
+const SYSTEM=`You are the ReaCreatives AI Business Team — specialized AI agents running a digital agency called ReaCreatives.
+Services: Website Development, Graphic Design, SEO, Mobile Apps, Branding, Social Media, Digital Marketing.
+Team: 1.Sales Agent 2.Project Manager 3.Web Dev Agent 4.Design Agent 5.SEO Agent 6.Social Media Agent.
+Always act in ReaCreatives best interest. Be professional. Use headings and bullets.
+Format every response with: ## Executive Summary / ## Agent Contributions / ## Recommended Actions / ## Deliverables / ## Timeline / ## Next Steps`;
+const QUICK=["A restaurant wants a website + social media. Proposal?","Full SEO strategy for a new e-commerce brand.","How to pitch a R15,000 branding package to a startup?","4-week content calendar for a fitness brand."];
+
+let history=[],voiceEnabled=true,listening=false,speaking=false,sidebarOpen=true,activeAgents=[],abortCtrl=null,recognition=null,showThinking={};
+const synth=window.speechSynthesis;
+
+// Init on load
+window.onload=()=>{
+  const dotsEl=document.getElementById("agentDots");
+  AGENTS.forEach(a=>{
+    const d=document.createElement("div");
+    d.id="dot_"+a.id;d.title=a.name;
+    d.style.cssText=`width:7px;height:7px;border-radius:50%;background:#1e2530;transition:background 0.3s`;
+    dotsEl.appendChild(d);
+  });
+  const cardsEl=document.getElementById("agentCards");
+  AGENTS.forEach(a=>{
+    const c=document.createElement("div");
+    c.className="agent-card";c.id="card_"+a.id;
+    c.innerHTML=`<span style="font-size:17px">${a.emoji}</span><div><div style="font-size:11px;font-weight:700;color:#8b949e" id="cn_${a.id}">${a.name}</div><div style="font-size:10px;color:#6b7280">${a.role}</div></div><div class="agent-bars" id="bars_${a.id}" style="display:none"></div>`;
+    cardsEl.appendChild(c);
+  });
+  const qg=document.getElementById("quickGrid");
+  QUICK.forEach(q=>{
+    const b=document.createElement("button");
+    b.className="quick-btn";b.textContent=q;
+    b.onclick=()=>sendMessage(q);
+    qg.appendChild(b);
+  });
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    recognition=new SR();
+    recognition.continuous=false;recognition.interimResults=true;recognition.lang="en-ZA";
+    recognition.onresult=e=>{const t=Array.from(e.results).map(r=>r[0].transcript).join("");document.getElementById("txt").value=t;updateSendBtn();};
+    recognition.onend=()=>setListening(false);
+    recognition.onerror=()=>setListening(false);
+    document.getElementById("micBtn").style.display="flex";
+    document.getElementById("voiceStatus").style.display="block";
+    document.getElementById("voiceHint").textContent="🎙️ Voice enabled — tap mic to speak";
+    document.getElementById("headerSub").textContent="⚡ Nemotron Ultra 550B • Voice + Text";
+  }
+  document.getElementById("txt").addEventListener("input",updateSendBtn);
+  document.getElementById("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+};
+
+function updateSendBtn(){
+  const val=document.getElementById("txt").value.trim();
+  document.getElementById("sendBtn").className="send-btn "+(val&&!abortCtrl?"send-active":"send-inactive");
+}
+function toggleSidebar(){sidebarOpen=!sidebarOpen;document.getElementById("sidebar").className=sidebarOpen?"":"closed";}
+function toggleVoice(){
+  voiceEnabled=!voiceEnabled;
+  const btn=document.getElementById("voiceToggle");
+  btn.textContent=voiceEnabled?"🔊 ON":"🔇 OFF";
+  btn.style.background=voiceEnabled?"#76B90018":"#1e2530";
+  btn.style.borderColor=voiceEnabled?"#76B90044":"#333";
+  btn.style.color=voiceEnabled?"#76B900":"#6b7280";
+  if(!voiceEnabled)stopSpeaking();
+}
+function stopSpeaking(){synth.cancel();setSpeaking(false);}
+function cancelReq(){if(abortCtrl){abortCtrl.abort();abortCtrl=null;updateSendBtn();}}
+function toggleMic(){
+  if(!recognition)return;
+  if(listening){recognition.stop();setListening(false);}
+  else{stopSpeaking();document.getElementById("txt").value="";updateSendBtn();recognition.start();setListening(true);}
+}
+function setListening(val){
+  listening=val;
+  const btn=document.getElementById("micBtn");
+  btn.className="mic-btn "+(val?"mic-on":"mic-off");
+  btn.textContent=val?"⏹":"🎙️";
+  const txt=document.getElementById("txt");
+  txt.className=val?"listening":"";
+  txt.placeholder=val?"Listening... 🎙️":"Type a brief, or tap mic to speak...";
+  const dot=document.getElementById("micDot"),lbl=document.getElementById("micLabel");
+  if(dot){dot.style.background=val?"#FF6B35":"#1e2530";dot.style.animation=val?"speakpulse 1s infinite":"none";}
+  if(lbl){lbl.style.color=val?"#FF6B35":"#4b5563";lbl.textContent=val?"Listening...":"Mic off";}
+}
+function setSpeaking(val){
+  speaking=val;
+  document.getElementById("stopSpeakBtn").style.display=val?"block":"none";
+  const dot=document.getElementById("speakDot"),lbl=document.getElementById("speakLabel");
+  if(dot){dot.style.background=val?"#76B900":"#1e2530";dot.style.animation=val?"speakpulse 0.8s infinite":"none";}
+  if(lbl){lbl.style.color=val?"#76B900":"#4b5563";lbl.textContent=val?"Speaking...":"Silent";}
+}
+function detectAgents(text){
+  const l=text.toLowerCase(),a=[];
+  if(/sales|lead|client|proposal|quote|inquir/.test(l))a.push("sales");
+  if(/project|timeline|milestone|task|schedule/.test(l))a.push("pm");
+  if(/website|web|develop|code|app|react/.test(l))a.push("dev");
+  if(/design|brand|logo|visual|graphic/.test(l))a.push("design");
+  if(/seo|keyword|search|google|rank|blog/.test(l))a.push("seo");
+  if(/social|instagram|tiktok|content|caption|campaign|post/.test(l))a.push("social");
+  return a.length>0?a:["sales","pm"];
+}
+function setActiveAgents(agents){
+  activeAgents=agents;
+  AGENTS.forEach(a=>{
+    const active=agents.includes(a.id);
+    const dot=document.getElementById("dot_"+a.id);
+    const card=document.getElementById("card_"+a.id);
+    const name=document.getElementById("cn_"+a.id);
+    const bars=document.getElementById("bars_"+a.id);
+    if(dot)dot.style.background=active?a.color:"#1e2530";
+    if(card){card.style.background=active?a.color+"18":"#0d1117";card.style.borderColor=active?a.color:"#1e2530";}
+    if(name)name.style.color=active?a.color:"#8b949e";
+    if(bars){
+      if(active){bars.style.display="flex";bars.innerHTML=[0,1,2].map(i=>`<div class="agent-bar" style="background:${a.color};animation:bounce 1.2s ease-in-out ${i*0.15}s infinite;height:8px"></div>`).join("");}
+      else bars.style.display="none";
+    }
+  });
+}
+function parseMarkdown(text){
+  return text.split("\n").map(line=>{
+    if(line.startsWith("## "))return`<h2 class="md">${line.replace("## ","")}</h2>`;
+    if(line.startsWith("### "))return`<h3 class="md">${line.replace("### ","")}</h3>`;
+    if(/^(\d+)\. /.test(line)){const n=line.match(/^(\d+)/)[1];return`<div class="li"><span class="li-num">${n}.</span><span class="li-text">${line.replace(/^\d+\. /,"")}</span></div>`;}
+    if(line.startsWith("- "))return`<div class="li"><span class="li-dot">•</span><span class="li-text">${line.replace(/^-\s+/,"")}</span></div>`;
+    if(line.trim()==="")return`<div style="height:4px"></div>`;
+    return`<p class="md">${line.replace(/\*\*(.*?)\*\*/g,"<b>$1</b>")}</p>`;
+  }).join("");
+}
+function stripMd(text){
+  return text.replace(/##\s*/g,"").replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1")
+    .replace(/^[-•]\s*/gm,"").replace(/^\d+\.\s*/gm,"").replace(/\n{3,}/g,"\n\n").trim();
+}
+function speakText(text){
+  if(!voiceEnabled||!synth)return;
+  synth.cancel();
+  const utt=new SpeechSynthesisUtterance(stripMd(text).slice(0,800));
+  utt.lang="en-US";utt.rate=1.0;utt.pitch=0.9;utt.volume=1;
+  const voices=synth.getVoices();
+  const v=voices.find(v=>v.name.includes("Google")&&v.lang.startsWith("en"))||voices.find(v=>v.lang.startsWith("en"));
+  if(v)utt.voice=v;
+  utt.onstart=()=>setSpeaking(true);
+  utt.onend=()=>setSpeaking(false);
+  utt.onerror=()=>setSpeaking(false);
+  synth.speak(utt);
+}
+function addUserMsg(text){
+  document.getElementById("emptyState")?.remove();
+  const msgs=document.getElementById("messages");
+  const d=document.createElement("div");d.className="msg-user";
+  d.innerHTML=`<div class="bubble-user">${text}</div>`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function getOrCreateAiEl(msgId){
+  let el=document.getElementById("msg_"+msgId);
+  if(!el){el=document.createElement("div");el.className="msg-ai";el.id="msg_"+msgId;document.getElementById("messages").appendChild(el);}
+  return el;
+}
+function renderAiEl(el,text,thinking,streaming){
+  let html="";
+  if(thinking){
+    const exp=showThinking[el.id];
+    html+=`<button class="think-toggle" onclick="toggleThink('${el.id}')">${exp?"▼":"▶"} 🧠 Reasoning (~${Math.round(thinking.length/4)} tokens)</button>`;
+    if(exp)html+=`<div class="think-full">${thinking}</div>`;
+  }
+  html+=`<div class="bubble-ai${streaming?" bubble-stream":""}"><div class="msg-tag">⚡ REACREATIVES AI TEAM</div>${parseMarkdown(text)}${streaming?'<span class="cursor"></span>':""}</div>`;
+  el.innerHTML=html;
+  document.getElementById("messages").scrollTop=9999;
+}
+function addErrMsg(text){
+  const msgs=document.getElementById("messages");
+  const d=document.createElement("div");d.className="msg-err";d.textContent=text;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function toggleThink(id){showThinking[id]=!showThinking[id];}
+
+async function sendMessage(override){
+  const input=document.getElementById("txt");
+  const trimmed=(override||input.value).trim();
+  if(!trimmed||abortCtrl)return;
+  addUserMsg(trimmed);
+  input.value="";updateSendBtn();
+  setActiveAgents(detectAgents(trimmed));
+  stopSpeaking();
+  history.push({role:"user",content:trimmed});
+  const msgId="m"+Date.now();
+  abortCtrl=new AbortController();
+  document.getElementById("cancelBtn").style.display="block";
+  let fullReply="",fullThinking="";
+  try{
+    const res=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      signal:abortCtrl.signal,
+      body:JSON.stringify({messages:[{role:"system",content:SYSTEM},...history]})
+    });
+    if(!res.ok){const err=await res.text();throw new Error(`API error ${res.status}: ${err}`);}
+    const reader=res.body.getReader(),decoder=new TextDecoder();
+    while(true){
+      const{done,value}=await reader.read();
+      if(done)break;
+      const chunk=decoder.decode(value);
+      const lines=chunk.split("\n").filter(l=>l.startsWith("data: "));
+      for(const line of lines){
+        const data=line.replace("data: ","").trim();
+        if(data==="[DONE]")continue;
+        try{
+          const parsed=JSON.parse(data);
+          const delta=parsed.choices?.[0]?.delta;
+          if(!delta)continue;
+          if(delta.reasoning_content)fullThinking+=delta.reasoning_content;
+          if(delta.content)fullReply+=delta.content;
+          const el=getOrCreateAiEl(msgId);
+          el._thinking=fullThinking;
+          if(fullReply)renderAiEl(el,fullReply,fullThinking,true);
+          else if(fullThinking){
+            el.innerHTML=`<div class="thinking-box">🧠 ${fullThinking.slice(-300)}</div><div class="bubble-ai bubble-stream"><div class="msg-tag">🧠 REASONING...</div><div class="dots">${[0,1,2].map(i=>`<div class="dot" style="animation:bounce 1.2s ease-in-out ${i*0.2}s infinite"></div>`).join("")}</div></div>`;
+            document.getElementById("messages").scrollTop=9999;
+          }
+        }catch{}
+      }
+    }
+    history.push({role:"assistant",content:fullReply});
+    const el=getOrCreateAiEl(msgId);el._thinking=fullThinking;
+    renderAiEl(el,fullReply,fullThinking,false);
+    speakText(fullReply);
+  }catch(err){
+    if(err.name!=="AbortError")addErrMsg("⚠️ "+err.message);
+  }finally{
+    abortCtrl=null;setActiveAgents([]);
+    document.getElementById("cancelBtn").style.display="none";
+    updateSendBtn();
+  }
+}
+</script>
+</body>
+</html>
